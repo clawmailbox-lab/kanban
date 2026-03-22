@@ -11,7 +11,7 @@ describe("KanbanBoard", () => {
     expect(screen.getByText("Stakeholder interviews")).toBeInTheDocument();
   });
 
-  it("supports renaming, creating, and deleting cards", async () => {
+  it("supports renaming, creating, editing, and deleting cards", async () => {
     const user = userEvent.setup();
     render(<KanbanBoard />);
 
@@ -44,10 +44,18 @@ describe("KanbanBoard", () => {
       screen.queryByRole("dialog", { name: "Add a task to Research" }),
     ).not.toBeInTheDocument();
 
+    await user.click(screen.getByRole("button", { name: "Edit Launch checklist" }));
+    await user.clear(screen.getByLabelText("Task title"));
+    await user.type(screen.getByLabelText("Task title"), "Launch plan");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(screen.getByText("Launch plan")).toBeInTheDocument();
+    expect(screen.queryByText("Launch checklist")).not.toBeInTheDocument();
+
     await user.click(
-      screen.getByRole("button", { name: "Delete Launch checklist" }),
+      screen.getByRole("button", { name: "Delete Launch plan" }),
     );
 
-    expect(screen.queryByText("Launch checklist")).not.toBeInTheDocument();
+    expect(screen.queryByText("Launch plan")).not.toBeInTheDocument();
   });
 });

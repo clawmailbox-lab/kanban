@@ -11,6 +11,7 @@ out
 coverage
 playwright-report
 test-results
+dist
 
 # Env
 .env
@@ -23,3 +24,12 @@ test-results
 .DS_Store
 .idea
 .vscode
+
+# Python
+.pytest_cache
+.venv
+__pycache__
+*.pyc
+
+# Local app data
+data/

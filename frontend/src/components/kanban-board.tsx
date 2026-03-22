@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useEffectEvent, useMemo, useState } from "react";
 import {
   closestCorners,
   pointerWithin,
@@ -27,6 +27,7 @@ import { createInitialBoard } from "@/lib/board-data";
 import {
   addCard,
   deleteCard,
+  editCard,
   findCardLocation,
   moveCard,
   renameColumn,
@@ -34,6 +35,7 @@ import {
   type Card,
   type CardDraft,
   type Column,
+  type MoveCardInput,
 } from "@/lib/board";
 import styles from "./kanban-board.module.css";
 
@@ -42,6 +44,23 @@ type ActiveComposer = {
   columnId: string;
   columnName: string;
 } | null;
+type ActiveEditor = {
+  cardId: string;
+  columnName: string;
+} | null;
+
+type KanbanBoardProps = {
+  initialBoard?: Board;
+  username?: string;
+  statusMessage?: string | null;
+  onRefreshBoard?: () => Promise<Board>;
+  onRenameColumn?: (columnId: string, name: string) => Promise<Board>;
+  onCreateCard?: (columnId: string, draft: CardDraft) => Promise<Board>;
+  onEditCard?: (cardId: string, draft: CardDraft) => Promise<Board>;
+  onDeleteCard?: (cardId: string) => Promise<Board>;
+  onMoveCard?: (input: MoveCardInput) => Promise<Board>;
+  onLogout?: () => Promise<void> | void;
+};
 
 const columnAccents = [
   "var(--accent-yellow)",
@@ -63,12 +82,86 @@ function createEmptyDrafts(board: Board): ColumnDrafts {
   );
 }
 
+function createCardDraft(card: Card): CardDraft {
+  return {
+    title: card.title,
+    details: card.details,
+  };
+}
+
+function getColumnName(board: Board, columnId: string) {
+  return board.columns.find((column) => column.id === columnId)?.name.trim() || "Untitled";
+}
+
+function getCardById(board: Board, cardId: string) {
+  return board.columns.flatMap((column) => column.cards).find((card) => card.id === cardId) ?? null;
+}
+
+function isSameMove(board: Board, input: MoveCardInput) {
+  const source = findCardLocation(board, input.cardId);
+
+  if (!source) {
+    return true;
+  }
+
+  if (source.columnId !== input.toColumnId) {
+    return false;
+  }
+
+  const adjustedIndex = input.toIndex > source.cardIndex ? input.toIndex - 1 : input.toIndex;
+  return adjustedIndex === source.cardIndex;
+}
+
+function resolveMoveInput(
+  board: Board,
+  cardId: string,
+  overData: Record<string, unknown> | undefined,
+) {
+  const activeLocation = findCardLocation(board, cardId);
+
+  if (!activeLocation || !overData) {
+    return null;
+  }
+
+  if (overData.type === "card" && typeof overData.cardId === "string") {
+    const overLocation = findCardLocation(board, overData.cardId);
+
+    if (!overLocation) {
+      return null;
+    }
+
+    return {
+      cardId,
+      toColumnId: overLocation.columnId,
+      toIndex: overLocation.cardIndex,
+    } satisfies MoveCardInput;
+  }
+
+  if (overData.type === "column" && typeof overData.columnId === "string") {
+    const destinationColumn = board.columns.find((column) => column.id === overData.columnId);
+
+    if (!destinationColumn) {
+      return null;
+    }
+
+    return {
+      cardId,
+      toColumnId: destinationColumn.id,
+      toIndex: destinationColumn.cards.length,
+    } satisfies MoveCardInput;
+  }
+
+  return null;
+}
+
 function CardShell({
   card,
   className,
   deleteLabel,
+  editLabel,
   handleLabel,
   onDelete,
+  onEdit,
   attributes,
   listeners,
   setNodeRef,
@@ -79,8 +172,10 @@ function CardShell({
   card: Card;
   className?: string;
   deleteLabel: string;
+  editLabel?: string;
   handleLabel?: string;
   onDelete?: () => void;
+  onEdit?: () => void;
   attributes?: ReturnType<typeof useSortable>["attributes"];
   listeners?: ReturnType<typeof useSortable>["listeners"];
   setNodeRef?: ReturnType<typeof useSortable>["setNodeRef"];
@@ -114,17 +209,30 @@ function CardShell({
         <h3 className={styles.cardTitle}>{card.title}</h3>
       </div>
       <p className={styles.cardDetails}>{card.details}</p>
-      {onDelete ? (
+      {onDelete || onEdit ? (
         <div className={styles.cardActions}>
-          <button
-            type="button"
-            className={styles.deleteButton}
-            aria-label={deleteLabel}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={onDelete}
-          >
-            Delete
-          </button>
+          {onEdit && editLabel ? (
+            <button
+              type="button"
+              className={styles.editButton}
+              aria-label={editLabel}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={onEdit}
+            >
+              Edit
+            </button>
+          ) : null}
+          {onDelete ? (
+            <button
+              type="button"
+              className={styles.deleteButton}
+              aria-label={deleteLabel}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={onDelete}
+            >
+              Delete
+            </button>
+          ) : null}
         </div>
       ) : null}
     </article>
@@ -134,9 +242,11 @@ function CardShell({
 function SortableCard({
   card,
   onDelete,
+  onEdit,
 }: {
   card: Card;
   onDelete: (cardId: string) => void;
+  onEdit: (cardId: string) => void;
 }) {
   const {
     attributes,
@@ -159,8 +269,10 @@ function SortableCard({
       card={card}
       className={`${styles.card} ${isDragging ? styles.cardDragging : ""}`}
       deleteLabel={`Delete ${card.title}`}
+      editLabel={`Edit ${card.title}`}
       handleLabel={`Move ${card.title}`}
       onDelete={() => onDelete(card.id)}
+      onEdit={() => onEdit(card.id)}
       setNodeRef={setNodeRef}
       activatorRef={setActivatorNodeRef}
       attributes={attributes}
@@ -181,6 +293,7 @@ function ColumnDropzone({
   onRenameCommit,
   onOpenComposer,
   onDeleteCard,
+  onEditCard,
 }: {
   column: Column;
   index: number;
@@ -188,6 +301,7 @@ function ColumnDropzone({
   onRenameCommit: (columnId: string, name: string) => void;
   onOpenComposer: (columnId: string, columnName: string) => void;
   onDeleteCard: (cardId: string) => void;
+  onEditCard: (cardId: string) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `column:${column.id}`,
@@ -238,11 +352,7 @@ function ColumnDropzone({
           strategy={verticalListSortingStrategy}
         >
           {column.cards.map((card) => (
-            <SortableCard
-              key={card.id}
-              card={card}
-              onDelete={onDeleteCard}
-            />
+            <SortableCard key={card.id} card={card} onDelete={onDeleteCard} onEdit={onEditCard} />
           ))}
         </SortableContext>
 
@@ -266,13 +376,42 @@ function ColumnDropzone({
   );
 }
 
-export function KanbanBoard() {
-  const [board, setBoard] = useState(createInitialBoard);
+export function KanbanBoard({
+  initialBoard,
+  username,
+  statusMessage,
+  onRefreshBoard,
+  onRenameColumn,
+  onCreateCard,
+  onEditCard,
+  onDeleteCard,
+  onMoveCard,
+  onLogout,
+}: KanbanBoardProps) {
+  const [board, setBoard] = useState(() => initialBoard ?? createInitialBoard());
   const [drafts, setDrafts] = useState<ColumnDrafts>(() =>
-    createEmptyDrafts(createInitialBoard()),
+    createEmptyDrafts(initialBoard ?? createInitialBoard()),
   );
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [activeComposer, setActiveComposer] = useState<ActiveComposer>(null);
+  const [activeEditor, setActiveEditor] = useState<ActiveEditor>(null);
+  const [editorDraft, setEditorDraft] = useState<CardDraft>({
+    title: "",
+    details: "",
+  });
+  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [isWorking, setIsWorking] = useState(false);
+
+  useEffect(() => {
+    if (!initialBoard) {
+      return;
+    }
+
+    startTransition(() => {
+      setBoard(initialBoard);
+      setDrafts(createEmptyDrafts(initialBoard));
+    });
+  }, [initialBoard]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -303,10 +442,67 @@ export function KanbanBoard() {
     [board],
   );
 
-  const activeCard = activeCardId
-    ? board.columns.flatMap((column) => column.cards).find((card) => card.id === activeCardId) ??
-      null
-    : null;
+  const activeCard = activeCardId ? getCardById(board, activeCardId) : null;
+  const activeEditorCard = activeEditor ? getCardById(board, activeEditor.cardId) : null;
+
+  async function recoverBoard(message: string) {
+    setFeedbackMessage(message);
+
+    if (!onRefreshBoard) {
+      return;
+    }
+
+    try {
+      const refreshedBoard = await onRefreshBoard();
+      startTransition(() => setBoard(refreshedBoard));
+    } catch (refreshError) {
+      setFeedbackMessage(
+        refreshError instanceof Error ? refreshError.message : message,
+      );
+    }
+  }
+
+  async function syncBoard(request: Promise<Board>, fallbackMessage: string) {
+    setIsWorking(true);
+    setFeedbackMessage(null);
+
+    try {
+      const nextBoard = await request;
+      startTransition(() => setBoard(nextBoard));
+      return nextBoard;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : fallbackMessage;
+      await recoverBoard(message);
+      return null;
+    } finally {
+      setIsWorking(false);
+    }
+  }
+
+  const moveCardToColumnForTests = useEffectEvent(async (cardTitle: string, toColumnId: string) => {
+    const card = board.columns.flatMap((column) => column.cards).find((item) => item.title === cardTitle);
+    const destinationColumn = board.columns.find((column) => column.id === toColumnId);
+
+    if (!card || !destinationColumn) {
+      return;
+    }
+
+    const nextMove = {
+      cardId: card.id,
+      toColumnId,
+      toIndex: destinationColumn.cards.length,
+    } satisfies MoveCardInput;
+
+    if (isSameMove(board, nextMove)) {
+      return;
+    }
+
+    startTransition(() => setBoard(moveCard(board, nextMove)));
+
+    if (onMoveCard) {
+      await syncBoard(onMoveCard(nextMove), "Card move failed.");
+    }
+  });
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") {
@@ -314,26 +510,7 @@ export function KanbanBoard() {
     }
 
     window.__kanbanTestApi = {
-      moveCardToColumn: (cardTitle, toColumnId) => {
-        setBoard((currentBoard) => {
-          const card = currentBoard.columns
-            .flatMap((column) => column.cards)
-            .find((item) => item.title === cardTitle);
-          const destinationColumn = currentBoard.columns.find(
-            (column) => column.id === toColumnId,
-          );
-
-          if (!card || !destinationColumn) {
-            return currentBoard;
-          }
-
-          return moveCard(currentBoard, {
-            cardId: card.id,
-            toColumnId,
-            toIndex: destinationColumn.cards.length,
-          });
-        });
-      },
+      moveCardToColumn: (cardTitle, toColumnId) => moveCardToColumnForTests(cardTitle, toColumnId),
     };
 
     return () => {
@@ -345,16 +522,16 @@ export function KanbanBoard() {
     setBoard((currentBoard) => renameColumn(currentBoard, columnId, name));
   }
 
-  function handleRenameCommit(columnId: string, name: string) {
+  async function handleRenameCommit(columnId: string, name: string) {
     const nextName = name.trim() || "Untitled";
     setBoard((currentBoard) => renameColumn(currentBoard, columnId, nextName));
+
+    if (onRenameColumn) {
+      await syncBoard(onRenameColumn(columnId, nextName), "Column rename failed.");
+    }
   }
 
-  function handleDraftChange(
-    columnId: string,
-    field: keyof CardDraft,
-    value: string,
-  ) {
+  function handleDraftChange(columnId: string, field: keyof CardDraft, value: string) {
     setDrafts((currentDrafts) => ({
       ...currentDrafts,
       [columnId]: {
@@ -364,7 +541,38 @@ export function KanbanBoard() {
     }));
   }
 
-  function handleAddCard(columnId: string) {
+  function handleEditorDraftChange(field: keyof CardDraft, value: string) {
+    setEditorDraft((currentDraft) => ({
+      ...currentDraft,
+      [field]: value,
+    }));
+  }
+
+  async function handleAddCard(columnId: string) {
+    const draft = drafts[columnId];
+
+    if (!draft.title.trim()) {
+      return;
+    }
+
+    if (onCreateCard) {
+      const nextBoard = await syncBoard(onCreateCard(columnId, draft), "Card creation failed.");
+
+      if (nextBoard) {
+        setDrafts((currentDrafts) => ({
+          ...currentDrafts,
+          [columnId]: {
+            title: "",
+            details: "",
+          },
+        }));
+        setActiveComposer(null);
+      }
+
+      return;
+    }
+
+    setBoard((currentBoard) => addCard(currentBoard, columnId, draft));
     setDrafts((currentDrafts) => ({
       ...currentDrafts,
       [columnId]: {
@@ -372,12 +580,15 @@ export function KanbanBoard() {
         details: "",
       },
     }));
-
-    setBoard((currentBoard) => addCard(currentBoard, columnId, drafts[columnId]));
     setActiveComposer(null);
   }
 
-  function handleDeleteCard(cardId: string) {
+  async function handleDeleteCard(cardId: string) {
+    if (onDeleteCard) {
+      await syncBoard(onDeleteCard(cardId), "Card deletion failed.");
+      return;
+    }
+
     setBoard((currentBoard) => deleteCard(currentBoard, cardId));
   }
 
@@ -390,6 +601,47 @@ export function KanbanBoard() {
 
   function handleCloseComposer() {
     setActiveComposer(null);
+  }
+
+  function handleOpenEditor(cardId: string) {
+    const location = findCardLocation(board, cardId);
+    const card = getCardById(board, cardId);
+
+    if (!location || !card) {
+      return;
+    }
+
+    setActiveEditor({
+      cardId,
+      columnName: getColumnName(board, location.columnId),
+    });
+    setEditorDraft(createCardDraft(card));
+  }
+
+  function handleCloseEditor() {
+    setActiveEditor(null);
+  }
+
+  async function handleSaveEditor() {
+    if (!activeEditor || !editorDraft.title.trim()) {
+      return;
+    }
+
+    if (onEditCard) {
+      const nextBoard = await syncBoard(
+        onEditCard(activeEditor.cardId, editorDraft),
+        "Card update failed.",
+      );
+
+      if (nextBoard) {
+        setActiveEditor(null);
+      }
+
+      return;
+    }
+
+    setBoard((currentBoard) => editCard(currentBoard, activeEditor.cardId, editorDraft));
+    setActiveEditor(null);
   }
 
   function handleDragStart(event: DragStartEvent) {
@@ -409,46 +661,19 @@ export function KanbanBoard() {
     }
 
     setBoard((currentBoard) => {
-      const activeLocation = findCardLocation(currentBoard, activeData.cardId);
+      const nextMove = resolveMoveInput(currentBoard, activeData.cardId, overData);
 
-      if (!activeLocation) {
+      if (!nextMove) {
         return currentBoard;
       }
 
-      if (overData.type === "card") {
-        const overLocation = findCardLocation(currentBoard, overData.cardId);
+      const source = findCardLocation(currentBoard, activeData.cardId);
 
-        if (!overLocation || overLocation.columnId === activeLocation.columnId) {
-          return currentBoard;
-        }
-
-        return moveCard(currentBoard, {
-          cardId: activeData.cardId,
-          toColumnId: overLocation.columnId,
-          toIndex: overLocation.cardIndex,
-        });
+      if (!source || source.columnId === nextMove.toColumnId) {
+        return currentBoard;
       }
 
-      if (
-        overData.type === "column" &&
-        overData.columnId !== activeLocation.columnId
-      ) {
-        const destinationColumn = currentBoard.columns.find(
-          (column) => column.id === overData.columnId,
-        );
-
-        if (!destinationColumn) {
-          return currentBoard;
-        }
-
-        return moveCard(currentBoard, {
-          cardId: activeData.cardId,
-          toColumnId: destinationColumn.id,
-          toIndex: destinationColumn.cards.length,
-        });
-      }
-
-      return currentBoard;
+      return moveCard(currentBoard, nextMove);
     });
   }
 
@@ -458,51 +683,26 @@ export function KanbanBoard() {
     const activeData = event.active.data.current;
     const overData = event.over?.data.current;
 
-    if (activeData?.type !== "card" || !event.over) {
+    if (activeData?.type !== "card" || !overData) {
       return;
     }
 
-    setBoard((currentBoard) => {
-      const activeLocation = findCardLocation(currentBoard, activeData.cardId);
+    let persistedMove: MoveCardInput | null = null;
 
-      if (!activeLocation) {
+    setBoard((currentBoard) => {
+      const nextMove = resolveMoveInput(currentBoard, activeData.cardId, overData);
+
+      if (!nextMove || isSameMove(currentBoard, nextMove)) {
         return currentBoard;
       }
 
-      if (overData?.type === "card") {
-        const overLocation = findCardLocation(currentBoard, overData.cardId);
-
-        if (!overLocation) {
-          return currentBoard;
-        }
-
-        return moveCard(currentBoard, {
-          cardId: activeData.cardId,
-          toColumnId: overLocation.columnId,
-          toIndex: overLocation.cardIndex,
-        });
-      }
-
-      if (overData?.type === "column") {
-        const destinationColumn = currentBoard.columns.find(
-          (column) => column.id === overData.columnId,
-        );
-
-        if (!destinationColumn) {
-          return currentBoard;
-        }
-
-        const toIndex = destinationColumn.cards.length;
-
-        return moveCard(currentBoard, {
-          cardId: activeData.cardId,
-          toColumnId: destinationColumn.id,
-          toIndex,
-        });
-      }
-
-      return currentBoard;
+      persistedMove = nextMove;
+      return moveCard(currentBoard, nextMove);
     });
+
+    if (persistedMove && onMoveCard) {
+      void syncBoard(onMoveCard(persistedMove), "Card move failed.");
+    }
   }
 
   return (
@@ -514,6 +714,19 @@ export function KanbanBoard() {
               <span className={styles.eyebrowDot} />
               Single-board MVP
             </span>
+            <div className={styles.sessionMeta}>
+              {username ? <span className={styles.sessionBadge}>Signed in as {username}</span> : null}
+              {onLogout ? (
+                <button
+                  type="button"
+                  className={styles.logoutButton}
+                  disabled={isWorking}
+                  onClick={() => void onLogout()}
+                >
+                  Logout
+                </button>
+              ) : null}
+            </div>
           </div>
           <div>
             <h1 className={styles.heroTitle}>Momentum Board</h1>
@@ -537,6 +750,14 @@ export function KanbanBoard() {
               <p className={styles.statValue}>Single</p>
             </div>
           </div>
+          {statusMessage || feedbackMessage ? (
+            <div
+              className={`${styles.notice} ${feedbackMessage ? styles.noticeError : ""}`}
+              role={feedbackMessage ? "alert" : "status"}
+            >
+              {feedbackMessage ?? statusMessage}
+            </div>
+          ) : null}
         </section>
 
         <DndContext
@@ -556,9 +777,10 @@ export function KanbanBoard() {
                   column={column}
                   index={index}
                   onRename={handleRename}
-                  onRenameCommit={handleRenameCommit}
+                  onRenameCommit={(columnId, name) => void handleRenameCommit(columnId, name)}
                   onOpenComposer={handleOpenComposer}
-                  onDeleteCard={handleDeleteCard}
+                  onDeleteCard={(cardId) => void handleDeleteCard(cardId)}
+                  onEditCard={handleOpenEditor}
                 />
               ))}
             </div>
@@ -609,7 +831,7 @@ export function KanbanBoard() {
                 className={styles.modalForm}
                 onSubmit={(event) => {
                   event.preventDefault();
-                  handleAddCard(activeComposer.columnId);
+                  void handleAddCard(activeComposer.columnId);
                 }}
               >
                 <div>
@@ -619,15 +841,11 @@ export function KanbanBoard() {
                   <input
                     id="modal-card-title"
                     className={styles.input}
-                    value={drafts[activeComposer.columnId].title}
+                    value={drafts[activeComposer.columnId]?.title ?? ""}
                     data-testid="modal-card-title"
                     placeholder={`Add a task in ${activeComposer.columnName}`}
                     onChange={(event) =>
-                      handleDraftChange(
-                        activeComposer.columnId,
-                        "title",
-                        event.target.value,
-                      )
+                      handleDraftChange(activeComposer.columnId, "title", event.target.value)
                     }
                   />
                 </div>
@@ -638,15 +856,11 @@ export function KanbanBoard() {
                   <textarea
                     id="modal-card-details"
                     className={styles.textarea}
-                    value={drafts[activeComposer.columnId].details}
+                    value={drafts[activeComposer.columnId]?.details ?? ""}
                     data-testid="modal-card-details"
                     placeholder="Keep the brief short and clear."
                     onChange={(event) =>
-                      handleDraftChange(
-                        activeComposer.columnId,
-                        "details",
-                        event.target.value,
-                      )
+                      handleDraftChange(activeComposer.columnId, "details", event.target.value)
                     }
                   />
                 </div>
@@ -661,9 +875,86 @@ export function KanbanBoard() {
                   <button
                     type="submit"
                     className={styles.addButton}
-                    disabled={!drafts[activeComposer.columnId].title.trim()}
+                    disabled={isWorking || !drafts[activeComposer.columnId]?.title.trim()}
                   >
                     Create task
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        ) : null}
+
+        {activeEditor && activeEditorCard ? (
+          <div className={styles.modalBackdrop} role="presentation" onClick={handleCloseEditor}>
+            <div
+              className={styles.modal}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="edit-task-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className={styles.modalHeader}>
+                <div>
+                  <p className={styles.modalEyebrow}>Edit task</p>
+                  <h2 id="edit-task-title" className={styles.modalTitle}>
+                    Edit {activeEditorCard.title}
+                  </h2>
+                  <p className={styles.modalMeta}>Currently in {activeEditor.columnName}</p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.modalClose}
+                  aria-label="Close edit task dialog"
+                  onClick={handleCloseEditor}
+                >
+                  Close
+                </button>
+              </div>
+
+              <form
+                className={styles.modalForm}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void handleSaveEditor();
+                }}
+              >
+                <div>
+                  <label className={styles.label} htmlFor="edit-card-title">
+                    Task title
+                  </label>
+                  <input
+                    id="edit-card-title"
+                    className={styles.input}
+                    value={editorDraft.title}
+                    onChange={(event) => handleEditorDraftChange("title", event.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={styles.label} htmlFor="edit-card-details">
+                    Task description
+                  </label>
+                  <textarea
+                    id="edit-card-details"
+                    className={styles.textarea}
+                    value={editorDraft.details}
+                    onChange={(event) => handleEditorDraftChange("details", event.target.value)}
+                  />
+                </div>
+                <div className={styles.modalActions}>
+                  <button
+                    type="button"
+                    className={styles.modalSecondaryButton}
+                    onClick={handleCloseEditor}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className={styles.addButton}
+                    disabled={isWorking || !editorDraft.title.trim()}
+                  >
+                    Save changes
                   </button>
                 </div>
               </form>

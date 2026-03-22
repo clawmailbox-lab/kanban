@@ -88,6 +88,34 @@ export function deleteCard(board: Board, cardId: string): Board {
   };
 }
 
+export function editCard(
+  board: Board,
+  cardId: string,
+  draft: CardDraft,
+): Board {
+  const title = draft.title.trim();
+  const details = draft.details.trim();
+
+  if (!title) {
+    return board;
+  }
+
+  return {
+    columns: board.columns.map((column) => ({
+      ...column,
+      cards: column.cards.map((card) =>
+        card.id === cardId
+          ? {
+              ...card,
+              title,
+              details,
+            }
+          : card,
+      ),
+    })),
+  };
+}
+
 export function findCardLocation(
   board: Board,
   cardId: string,

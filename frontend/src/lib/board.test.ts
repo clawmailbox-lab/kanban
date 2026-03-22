@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInitialBoard } from "@/lib/board-data";
-import { addCard, deleteCard, moveCard, renameColumn } from "@/lib/board";
+import { addCard, deleteCard, editCard, moveCard, renameColumn } from "@/lib/board";
 
 describe("board helpers", () => {
   it("renames a column", () => {
@@ -33,6 +33,19 @@ describe("board helpers", () => {
     expect(
       board.columns[0]?.cards.find((card) => card.id === "stakeholder-interviews"),
     ).toBeUndefined();
+  });
+
+  it("edits a card in place", () => {
+    const board = editCard(createInitialBoard(), "stakeholder-interviews", {
+      title: "Stakeholder sync",
+      details: "Confirm scope and delivery expectations.",
+    });
+
+    expect(board.columns[0]?.cards[0]).toEqual({
+      id: "stakeholder-interviews",
+      title: "Stakeholder sync",
+      details: "Confirm scope and delivery expectations.",
+    });
   });
 
   it("moves a card between columns", () => {

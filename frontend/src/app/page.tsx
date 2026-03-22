@@ -1,14 +1,5 @@
-"use client";
-
-import dynamic from "next/dynamic";
-
-const KanbanBoard = dynamic(
-  () => import("@/components/kanban-board").then((module) => module.KanbanBoard),
-  {
-    ssr: false,
-  },
-);
+import { BoardApp } from "@/components/board-app";
 
 export default function Home() {
-  return <KanbanBoard />;
+  return <BoardApp />;
 }
