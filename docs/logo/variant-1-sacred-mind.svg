@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Variant 1: Sacred Mind — гриб + третий глаз + волны сознания.
+       Идея: ассистент терапевта как проводник в расширенное состояние. -->
+  <defs>
+    <radialGradient id="bg1" cx="50%" cy="55%" r="70%">
+      <stop offset="0%" stop-color="#fdfaf3"/>
+      <stop offset="100%" stop-color="#f0e6d2"/>
+    </radialGradient>
+    <linearGradient id="cap1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e85a8f"/>
+      <stop offset="55%" stop-color="#a04ec2"/>
+      <stop offset="100%" stop-color="#5b3a8a"/>
+    </linearGradient>
+    <linearGradient id="stem1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f7e9d0"/>
+      <stop offset="100%" stop-color="#c79a5b"/>
+    </linearGradient>
+    <radialGradient id="eye1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#7ad0c2"/>
+      <stop offset="100%" stop-color="#2a6a7d"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="300" cy="300" r="290" fill="url(#bg1)"/>
+
+  <!-- Орбита/волны сознания -->
+  <g fill="none" stroke="#2a6a7d" stroke-opacity="0.18" stroke-width="2">
+    <circle cx="300" cy="320" r="220"/>
+    <circle cx="300" cy="320" r="190"/>
+    <circle cx="300" cy="320" r="160"/>
+  </g>
+
+  <!-- Шляпка гриба -->
+  <path d="M150 300 Q300 110 450 300 Q420 340 300 340 Q180 340 150 300 Z" fill="url(#cap1)"/>
+
+  <!-- Точки на шляпке -->
+  <g fill="#ffd9b3" opacity="0.95">
+    <circle cx="235" cy="245" r="10"/>
+    <circle cx="295" cy="210" r="12"/>
+    <circle cx="360" cy="245" r="9"/>
+    <circle cx="265" cy="285" r="7"/>
+    <circle cx="340" cy="290" r="8"/>
+  </g>
+
+  <!-- Подкупол: жабры -->
+  <path d="M170 300 Q300 360 430 300 Q420 345 300 350 Q180 345 170 300 Z" fill="#3a2659" opacity="0.55"/>
+  <g stroke="#1a0f33" stroke-width="1.2" stroke-opacity="0.5">
+    <line x1="220" y1="318" x2="220" y2="345"/>
+    <line x1="250" y1="324" x2="250" y2="350"/>
+    <line x1="280" y1="328" x2="280" y2="352"/>
+    <line x1="310" y1="328" x2="310" y2="352"/>
+    <line x1="340" y1="324" x2="340" y2="350"/>
+    <line x1="370" y1="318" x2="370" y2="345"/>
+  </g>
+
+  <!-- Ножка -->
+  <path d="M268 345 Q260 430 252 490 L348 490 Q340 430 332 345 Z" fill="url(#stem1)"/>
+
+  <!-- Третий глаз на ножке -->
+  <ellipse cx="300" cy="420" rx="32" ry="20" fill="url(#eye1)"/>
+  <circle cx="300" cy="420" r="10" fill="#1a0f33"/>
+  <circle cx="296" cy="416" r="3.5" fill="#ffffff"/>
+
+  <!-- Подпись -->
+  <g font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="300" y="540" font-size="30" font-weight="600" letter-spacing="6" fill="#3a2659">PSILOMIND</text>
+    <text x="300" y="565" font-size="12" letter-spacing="4" fill="#6b5a8a">THERAPY · GUIDANCE · INTEGRATION</text>
+  </g>
+</svg>
