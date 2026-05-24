@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Variant 5: Pure line art — гриб как чистый геометрический знак.
+       Один вес линий, без заливок. Сдержанно и узнаваемо. -->
+
+  <rect width="600" height="600" fill="#fbfaf6"/>
+
+  <!-- Тонкая опорная окружность — золотое сечение, "клиническая печать" -->
+  <circle cx="300" cy="280" r="170" fill="none" stroke="#1f2433" stroke-width="0.8" opacity="0.25"/>
+
+  <g fill="none" stroke="#1f2433" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Шляпка гриба: симметричная дуга -->
+    <path d="M 190 290
+             C 190 195, 240 160, 300 160
+             C 360 160, 410 195, 410 290"
+          stroke-width="3.2"/>
+
+    <!-- Базовая линия шляпки (низ купола) -->
+    <path d="M 190 290
+             Q 245 305, 300 305
+             Q 355 305, 410 290"
+          stroke-width="3.2"/>
+
+    <!-- Подкупольная дуга — намёк на жабры -->
+    <path d="M 215 305
+             Q 257 322, 300 322
+             Q 343 322, 385 305"
+          stroke-width="2"/>
+
+    <!-- Вертикальные штрихи-жабры -->
+    <g stroke-width="1.2">
+      <line x1="232" y1="307" x2="232" y2="318"/>
+      <line x1="250" y1="310" x2="250" y2="320"/>
+      <line x1="268" y1="312" x2="268" y2="321"/>
+      <line x1="286" y1="313" x2="286" y2="322"/>
+      <line x1="300" y1="313" x2="300" y2="322"/>
+      <line x1="314" y1="313" x2="314" y2="322"/>
+      <line x1="332" y1="312" x2="332" y2="321"/>
+      <line x1="350" y1="310" x2="350" y2="320"/>
+      <line x1="368" y1="307" x2="368" y2="318"/>
+    </g>
+
+    <!-- Ножка: две вертикали с лёгким сужением и расширением у основания -->
+    <path d="M 272 322
+             C 270 360, 268 400, 264 430
+             L 264 440"
+          stroke-width="3.2"/>
+    <path d="M 328 322
+             C 330 360, 332 400, 336 430
+             L 336 440"
+          stroke-width="3.2"/>
+
+    <!-- Основание ножки (земля) -->
+    <path d="M 260 442 Q 300 450 340 442" stroke-width="3.2"/>
+
+    <!-- Кольцо (вольва) — анатомическая деталь -->
+    <path d="M 268 378 Q 300 384 332 378" stroke-width="1.6"/>
+    <path d="M 268 378 Q 300 374 332 378" stroke-width="1.6" opacity="0.6"/>
+
+    <!-- Геометрический акцент: треугольник внутри шляпки (сакральная геометрия) -->
+    <path d="M 268 285 L 332 285 L 300 230 Z" stroke-width="1" opacity="0.45"/>
+    <!-- Точка в центре треугольника -->
+    <circle cx="300" cy="267" r="2.5" fill="#1f2433" stroke="none"/>
+
+    <!-- Несколько мелких точек на шляпке — едва заметные споры -->
+    <circle cx="240" cy="240" r="2" fill="#1f2433" stroke="none"/>
+    <circle cx="360" cy="240" r="2" fill="#1f2433" stroke="none"/>
+    <circle cx="265" cy="205" r="1.5" fill="#1f2433" stroke="none"/>
+    <circle cx="335" cy="205" r="1.5" fill="#1f2433" stroke="none"/>
+  </g>
+
+  <!-- Маленький круглый штамп справа -->
+  <g transform="translate(440 420)">
+    <circle r="22" fill="none" stroke="#1f2433" stroke-width="0.8"/>
+    <text font-family="Georgia, serif" font-size="9" text-anchor="middle" fill="#1f2433" letter-spacing="1.5">
+      <tspan x="0" y="-2">est.</tspan>
+      <tspan x="0" y="10">MMXXV</tspan>
+    </text>
+  </g>
+
+  <!-- Типографика -->
+  <g font-family="'Helvetica Neue', Arial, sans-serif" text-anchor="middle" fill="#1f2433">
+    <text x="300" y="520" font-size="36" font-weight="300" letter-spacing="20">NOÉTICA</text>
+    <line x1="220" y1="535" x2="380" y2="535" stroke="#1f2433" stroke-width="0.6"/>
+    <text x="300" y="558" font-size="10" font-weight="400" letter-spacing="6">PSILOCYBIN-ASSISTED PSYCHOTHERAPY</text>
+  </g>
+</svg>

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
+  <!-- Variant 4: Botanical engraving — серьёзная ботаническая иллюстрация
+       в духе викторианских медицинских атласов. -->
+  <defs>
+    <radialGradient id="paper" cx="50%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#f5ecd5"/>
+      <stop offset="100%" stop-color="#e2d3aa"/>
+    </radialGradient>
+    <linearGradient id="capShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3a2a1c"/>
+      <stop offset="60%" stop-color="#5a3f28"/>
+      <stop offset="100%" stop-color="#2a1c10"/>
+    </linearGradient>
+    <linearGradient id="stemShade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7a6a4e"/>
+      <stop offset="40%" stop-color="#d6c79a"/>
+      <stop offset="100%" stop-color="#5a4a32"/>
+    </linearGradient>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="3" stroke="#2a1c10" stroke-width="0.4"/>
+    </pattern>
+  </defs>
+
+  <rect width="600" height="700" fill="url(#paper)"/>
+
+  <!-- Тонкая рамка-печать -->
+  <rect x="40" y="40" width="520" height="620" fill="none" stroke="#2a1c10" stroke-width="1.2"/>
+  <rect x="48" y="48" width="504" height="604" fill="none" stroke="#2a1c10" stroke-width="0.5"/>
+
+  <!-- Уголки рамки -->
+  <g fill="#2a1c10">
+    <circle cx="60" cy="60" r="2"/>
+    <circle cx="540" cy="60" r="2"/>
+    <circle cx="60" cy="640" r="2"/>
+    <circle cx="540" cy="640" r="2"/>
+  </g>
+
+  <!-- Верхняя надпись -->
+  <g font-family="Georgia, 'Times New Roman', serif" text-anchor="middle" fill="#2a1c10">
+    <text x="300" y="100" font-size="14" letter-spacing="8" font-style="italic">— Tabula I —</text>
+  </g>
+
+  <!-- Центральная композиция: два гриба, один в разрезе -->
+  <g transform="translate(300 320)">
+
+    <!-- Тень/основание -->
+    <ellipse cx="0" cy="160" rx="160" ry="8" fill="#2a1c10" opacity="0.15"/>
+
+    <!-- Левый гриб (целый, более крупный) -->
+    <g transform="translate(-70 0)">
+      <!-- Ножка -->
+      <path d="M-14 30 Q-18 90 -22 160 L22 160 Q18 90 14 30 Q10 25 0 25 Q-10 25 -14 30 Z"
+            fill="url(#stemShade)" stroke="#2a1c10" stroke-width="1.2"/>
+      <!-- Кольцо (annulus) -->
+      <path d="M-18 65 Q0 75 18 65 Q14 72 0 72 Q-14 72 -18 65 Z" fill="#3a2a1c" stroke="#1a0f08" stroke-width="0.8"/>
+      <!-- Шляпка -->
+      <path d="M-95 25 Q-85 -90 0 -110 Q85 -90 95 25 Q70 35 0 35 Q-70 35 -95 25 Z"
+            fill="url(#capShade)" stroke="#1a0f08" stroke-width="1.5"/>
+      <!-- Световые блики на шляпке (штриховка) -->
+      <g stroke="#1a0f08" stroke-width="0.5" fill="none" opacity="0.5">
+        <path d="M-80 0 Q-60 -50 -30 -80"/>
+        <path d="M-70 10 Q-50 -40 -20 -75"/>
+        <path d="M-60 18 Q-40 -25 -10 -70"/>
+        <path d="M20 -75 Q50 -45 75 5"/>
+        <path d="M30 -78 Q55 -40 80 10"/>
+        <path d="M40 -75 Q60 -30 85 15"/>
+      </g>
+      <!-- Капля росы / спора -->
+      <ellipse cx="-40" cy="-60" rx="3" ry="4" fill="#f5ecd5" opacity="0.85"/>
+      <ellipse cx="-41" cy="-62" rx="1" ry="1.2" fill="#ffffff"/>
+      <!-- Подножка/мицелий -->
+      <g stroke="#2a1c10" stroke-width="0.8" fill="none">
+        <path d="M-22 160 Q-30 168 -38 172"/>
+        <path d="M-15 160 Q-22 170 -28 178"/>
+        <path d="M22 160 Q30 168 38 172"/>
+        <path d="M15 160 Q22 170 28 178"/>
+        <path d="M0 160 Q0 172 -4 180"/>
+      </g>
+    </g>
+
+    <!-- Правый гриб (в разрезе, поменьше) -->
+    <g transform="translate(75 25)">
+      <!-- Ножка половинная -->
+      <path d="M-10 20 Q-12 70 -16 135 L0 135 L0 18 Z"
+            fill="url(#stemShade)" stroke="#2a1c10" stroke-width="1.2"/>
+      <!-- Половина шляпки -->
+      <path d="M-70 18 Q-65 -68 0 -85 L0 25 Q-50 28 -70 18 Z"
+            fill="url(#capShade)" stroke="#1a0f08" stroke-width="1.5"/>
+      <!-- Пластинки/жабры -->
+      <g stroke="#1a0f08" stroke-width="0.6">
+        <line x1="-65" y1="20" x2="-55" y2="6"/>
+        <line x1="-55" y1="24" x2="-46" y2="6"/>
+        <line x1="-45" y1="26" x2="-36" y2="6"/>
+        <line x1="-35" y1="27" x2="-26" y2="6"/>
+        <line x1="-25" y1="27" x2="-16" y2="6"/>
+        <line x1="-15" y1="27" x2="-8" y2="6"/>
+        <line x1="-5" y1="27" x2="-2" y2="6"/>
+      </g>
+      <!-- Линия разреза -->
+      <line x1="0" y1="-85" x2="0" y2="135" stroke="#1a0f08" stroke-width="0.8" stroke-dasharray="3 2"/>
+    </g>
+
+    <!-- Анатомические выноски с буквами -->
+    <g font-family="Georgia, serif" font-style="italic" font-size="13" fill="#2a1c10">
+      <line x1="-140" y1="-80" x2="-110" y2="-65" stroke="#2a1c10" stroke-width="0.6"/>
+      <text x="-160" y="-77" text-anchor="end">a.</text>
+      <line x1="-140" y1="65" x2="-95" y2="65" stroke="#2a1c10" stroke-width="0.6"/>
+      <text x="-160" y="69" text-anchor="end">b.</text>
+      <line x1="140" y1="-30" x2="105" y2="-10" stroke="#2a1c10" stroke-width="0.6"/>
+      <text x="155" y="-27">c.</text>
+      <line x1="140" y1="100" x2="98" y2="100" stroke="#2a1c10" stroke-width="0.6"/>
+      <text x="155" y="104">d.</text>
+    </g>
+  </g>
+
+  <!-- Латинское название -->
+  <g font-family="Georgia, 'Times New Roman', serif" text-anchor="middle" fill="#2a1c10">
+    <text x="300" y="555" font-size="20" font-style="italic" letter-spacing="2">Psilocybe cubensis</text>
+    <line x1="180" y1="572" x2="420" y2="572" stroke="#2a1c10" stroke-width="0.5"/>
+    <text x="300" y="605" font-size="26" letter-spacing="14" font-weight="500">PSILOSOPHIA</text>
+    <text x="300" y="628" font-size="10" letter-spacing="6">CLINICAL ASSISTANT · PSYCHEDELIC THERAPY</text>
+  </g>
+</svg>
