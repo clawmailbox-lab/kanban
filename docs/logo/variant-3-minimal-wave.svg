@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Variant 3: Minimal Wave — гриб как мозговая волна / линия терапии.
+       Идея: чистый клинический минимализм, ассистент терапевта.
+       Силуэт гриба переходит в линию ЭЭГ и обратно. -->
+  <defs>
+    <linearGradient id="line3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5b3a8a"/>
+      <stop offset="50%" stop-color="#4a8fb8"/>
+      <stop offset="100%" stop-color="#7ad0c2"/>
+    </linearGradient>
+    <linearGradient id="cap3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e85a8f"/>
+      <stop offset="100%" stop-color="#a04ec2"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="600" fill="#fbf7ee"/>
+
+  <!-- Тонкая базовая линия / горизонт -->
+  <line x1="60" y1="380" x2="540" y2="380" stroke="#d6cdb8" stroke-width="1"/>
+
+  <!-- Линия ЭЭГ переходящая в гриб -->
+  <path d="M60 380
+           L150 380
+           L165 360 L175 400 L185 350 L195 405 L205 380
+           L240 380
+           Q260 380 260 360
+           Q260 280 300 240
+           Q340 280 340 360
+           Q340 380 360 380
+           L395 380
+           L405 405 L415 350 L425 400 L435 360 L450 380
+           L540 380"
+        fill="none" stroke="url(#line3)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Шляпка гриба — заливка поверх -->
+  <path d="M255 245 Q300 195 345 245 Q335 268 300 268 Q265 268 255 245 Z" fill="url(#cap3)"/>
+  <!-- Точки на шляпке -->
+  <circle cx="280" cy="232" r="3.5" fill="#fbf7ee"/>
+  <circle cx="305" cy="222" r="4" fill="#fbf7ee"/>
+  <circle cx="325" cy="238" r="3" fill="#fbf7ee"/>
+
+  <!-- Ножка с теплым акцентом -->
+  <path d="M285 268 Q283 320 280 360 L320 360 Q317 320 315 268 Z" fill="#f0e0c4"/>
+
+  <!-- Маленькие "споры" / точки терапии -->
+  <g fill="#5b3a8a">
+    <circle cx="120" cy="380" r="2.5"/>
+    <circle cx="90" cy="380" r="2"/>
+    <circle cx="480" cy="380" r="2.5"/>
+    <circle cx="510" cy="380" r="2"/>
+  </g>
+
+  <!-- Подпись — клинический шрифт -->
+  <g font-family="'Helvetica Neue', Arial, sans-serif" text-anchor="middle">
+    <text x="300" y="465" font-size="38" font-weight="300" letter-spacing="14" fill="#2a2342">MYCO</text>
+    <text x="300" y="500" font-size="38" font-weight="700" letter-spacing="14" fill="#2a2342">THERAPY</text>
+    <text x="300" y="530" font-size="11" letter-spacing="8" fill="#7a6c9a">PSILOCYBIN-ASSISTED PRACTICE</text>
+  </g>
+</svg>

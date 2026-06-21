@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Variant 8: чистый мозг в стиле app-icon с градиентом и
+       белыми negative-space линиями извилин. -->
+  <defs>
+    <linearGradient id="bg8" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#1a1a1f"/>
+      <stop offset="100%" stop-color="#0e0e12"/>
+    </linearGradient>
+    <linearGradient id="brainGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#3a86e8"/>
+      <stop offset="50%" stop-color="#7e3fb3"/>
+      <stop offset="100%" stop-color="#d83d5e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Подложка (squircle) -->
+  <rect x="0" y="0" width="600" height="600" rx="80" ry="80" fill="url(#bg8)"/>
+
+  <!-- Силуэт мозга (двa полушария + ствол снизу) -->
+  <g>
+    <path d="
+      M 300 90
+      C 220 90, 145 130, 120 200
+      C 95 240, 95 280, 115 310
+      C 95 340, 105 380, 145 405
+      C 165 445, 215 470, 270 470
+      L 270 510
+      Q 270 540, 300 540
+      Q 330 540, 330 510
+      L 330 470
+      C 385 470, 435 445, 455 405
+      C 495 380, 505 340, 485 310
+      C 505 280, 505 240, 480 200
+      C 455 130, 380 90, 300 90 Z
+    " fill="url(#brainGrad)"/>
+
+    <!-- Центральная борозда между полушариями (белая линия) -->
+    <path d="M 300 100 Q 296 200, 304 300 Q 296 400, 300 460"
+          fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+
+    <!-- Извилины ЛЕВОГО полушария — белые линии-петли -->
+    <g fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 160 180 Q 200 165, 240 185 Q 220 215, 180 210"/>
+      <path d="M 140 240 Q 195 230, 245 255 Q 220 285, 165 280"/>
+      <path d="M 145 310 Q 200 305, 250 330 Q 225 360, 170 355"/>
+      <path d="M 165 380 Q 215 375, 255 400 Q 230 425, 190 420"/>
+      <path d="M 210 145 Q 245 135, 270 155"/>
+    </g>
+
+    <!-- Извилины ПРАВОГО полушария (зеркально) -->
+    <g fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 440 180 Q 400 165, 360 185 Q 380 215, 420 210"/>
+      <path d="M 460 240 Q 405 230, 355 255 Q 380 285, 435 280"/>
+      <path d="M 455 310 Q 400 305, 350 330 Q 375 360, 430 355"/>
+      <path d="M 435 380 Q 385 375, 345 400 Q 370 425, 410 420"/>
+      <path d="M 390 145 Q 355 135, 330 155"/>
+    </g>
+
+    <!-- Линия отделения ствола мозга -->
+    <path d="M 270 475 Q 300 480, 330 475"
+          fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>

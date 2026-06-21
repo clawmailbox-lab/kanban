@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Variant 9: гибрид — гриб, у которого шляпка = мозг,
+       в том же стиле что и референс. -->
+  <defs>
+    <linearGradient id="bg9" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#1a1a1f"/>
+      <stop offset="100%" stop-color="#0e0e12"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#3a86e8"/>
+      <stop offset="50%" stop-color="#7e3fb3"/>
+      <stop offset="100%" stop-color="#d83d5e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Подложка -->
+  <rect x="0" y="0" width="600" height="600" rx="80" ry="80" fill="url(#bg9)"/>
+
+  <!-- Цельный силуэт: шляпка-мозг + ножка -->
+  <path d="
+    M 300 80
+    C 220 80, 130 120, 95 200
+    C 75 240, 85 285, 130 305
+    C 105 325, 95 355, 130 365
+    L 240 365
+    Q 230 410, 235 470
+    Q 240 510, 260 530
+    Q 270 540, 270 545
+    L 270 555
+    Q 270 540, 300 540
+    Q 330 540, 330 555
+    L 330 545
+    Q 330 540, 340 530
+    Q 360 510, 365 470
+    Q 370 410, 360 365
+    L 470 365
+    C 505 355, 495 325, 470 305
+    C 515 285, 525 240, 505 200
+    C 470 120, 380 80, 300 80 Z
+  " fill="url(#bodyGrad)"/>
+
+  <!-- Центральная борозда мозга на шляпке -->
+  <path d="M 300 90 Q 296 180, 302 260 Q 300 320, 300 358"
+        fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Извилины левого полушария -->
+  <g fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 145 195 Q 195 180, 240 200 Q 220 230, 175 225"/>
+    <path d="M 125 250 Q 185 245, 240 270 Q 215 300, 160 295"/>
+    <path d="M 135 315 Q 200 310, 250 335"/>
+    <path d="M 200 155 Q 240 145, 270 165"/>
+  </g>
+
+  <!-- Извилины правого полушария -->
+  <g fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 455 195 Q 405 180, 360 200 Q 380 230, 425 225"/>
+    <path d="M 475 250 Q 415 245, 360 270 Q 385 300, 440 295"/>
+    <path d="M 465 315 Q 400 310, 350 335"/>
+    <path d="M 400 155 Q 360 145, 330 165"/>
+  </g>
+
+  <!-- Линия отделения шляпки от ножки -->
+  <path d="M 130 365 Q 300 380, 470 365"
+        fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- Внутренняя линия на ножке (как на референсе) -->
+  <path d="M 300 390 Q 295 450, 300 520"
+        fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- Точка-нейрон/спора в нижней части ножки -->
+  <circle cx="300" cy="475" r="9" fill="#ffffff"/>
+</svg>
